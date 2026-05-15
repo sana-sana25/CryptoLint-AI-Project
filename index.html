@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoLint AI — Analyseur de sécurité cryptographique Android</title>
+  <meta name="description" content="Détectez les mauvaises pratiques cryptographiques dans votre code Java/Kotlin Android" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+</head>
+<body>
+
+<!-- ══ NAVBAR ══════════════════════════════════════════════════════ -->
+<nav class="navbar">
+  <a class="nav-logo" onclick="navigate('home')" style="cursor:pointer">
+    <div class="logo-icon">🔐</div>
+    Crypto<span class="accent">Lint</span>
+  </a>
+  <div class="nav-links">
+    <button class="nav-link active" data-page="home" onclick="navigate('home')">Accueil</button>
+    <button class="nav-link" data-page="analyzer" onclick="navigate('analyzer')">Analyseur</button>
+    <button class="nav-link" data-page="docs" onclick="navigate('docs')">Documentation</button>
+    <span class="nav-badge">AI</span>
+  </div>
+</nav>
+
+<!-- ══ PAGE : HOME ════════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-eyebrow">Sécurité Android · IA intégrée</div>
+    <h1 class="hero-title">
+      Détectez les failles<br/>
+      <span class="line2">cryptographiques</span>
+    </h1>
+    <p class="hero-desc">
+      Analysez votre code Java et Kotlin Android. CryptoLint AI identifie les mauvaises pratiques
+      crypto, explique les risques et génère des correctifs grâce à l'intelligence artificielle.
+    </p>
+    <div class="hero-cta">
+      <button class="btn btn-primary" onclick="navigate('analyzer')">
+        <i class="ti ti-scan"></i> Analyser mon code
+      </button>
+      <button class="btn btn-secondary" onclick="navigate('docs')">
+        <i class="ti ti-book"></i> Documentation
+      </button>
+    </div>
+  </section>
+
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-number">11</div>
+      <div class="stat-label">Règles de détection</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">6</div>
+      <div class="stat-label">Catégories crypto</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">3</div>
+      <div class="stat-label">Niveaux de sévérité</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">AI</div>
+      <div class="stat-label">Risk Reasoning</div>
+    </div>
+  </div>
+
+  <section class="features-section">
+    <div class="section-label">Fonctionnalités</div>
+    <h2 class="section-title">Ce que CryptoLint détecte</h2>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--critical-dim)">🔓</div>
+        <div class="feature-title">Hachage faible</div>
+        <div class="feature-desc">
+          Détecte MD5, SHA-1 et autres algorithmes de hachage cryptographiquement cassés ou dépréciés par le NIST.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--major-dim)">🔒</div>
+        <div class="feature-title">Chiffrement non authentifié</div>
+        <div class="feature-desc">
+          Identifie AES/ECB, AES/CBC et DES — modes qui ne garantissent ni intégrité ni authenticité des données.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--critical-dim)">🗝️</div>
+        <div class="feature-title">Clés statiques & stockage</div>
+        <div class="feature-desc">
+          Repère les clés hardcodées dans le code source et les clés stockées en clair dans SharedPreferences.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--major-dim)">🎲</div>
+        <div class="feature-title">Générateur aléatoire faible</div>
+        <div class="feature-desc">
+          Détecte java.util.Random et SecureRandom avec seed fixe — prédictibles et inutilisables en cryptographie.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--critical-dim)">🌐</div>
+        <div class="feature-title">Configuration TLS</div>
+        <div class="feature-desc">
+          Identifie les TrustManager permissifs, la vérification hostname désactivée et les URLs HTTP en clair.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--accent-dim)">✦</div>
+        <div class="feature-title">Risk Reasoning par IA</div>
+        <div class="feature-desc">
+          Claude analyse chaque vulnérabilité : score de risque, vecteur d'attaque concret, impact réel et patch commenté.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+ 
+
+</div>
+
+<!-- ══ PAGE : ANALYSEUR ═══════════════════════════════════════════ -->
+<div class="page" id="page-analyzer">
+  <div class="analyzer-layout">
+
+    <!-- Panneau gauche : Entrée du code -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="dot"></span>
+          Éditeur de code
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-secondary btn-sm" onclick="loadSample('java_bad')">
+            <i class="ti ti-code"></i> Java
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="loadSample('kotlin_bad')">
+            <i class="ti ti-code"></i> Kotlin
+          </button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="tab-bar">
+          <button class="tab active" data-tab="paste" onclick="switchTab('paste')">
+            <i class="ti ti-clipboard"></i> Coller le code
+          </button>
+          <button class="tab" data-tab="upload" onclick="switchTab('upload')">
+            <i class="ti ti-upload"></i> Uploader un fichier
+          </button>
+        </div>
+
+        <div class="code-editor-wrap">
+          <textarea
+            id="code-input"
+            placeholder="// Collez votre code Java ou Kotlin Android ici...
+// Ex: MessageDigest.getInstance(&quot;MD5&quot;)
+//     Cipher.getInstance(&quot;AES/ECB/PKCS5Padding&quot;)
+//     new Random().nextBytes(iv)
+//
+// Ou cliquez sur 'Java' / 'Kotlin' pour charger un exemple."
+          ></textarea>
+
+          <div class="upload-zone" id="upload-zone">
+            <div class="upload-icon">📂</div>
+            <div class="upload-text">Glissez un fichier .java ou .kt ici</div>
+            <div class="upload-sub">ou cliquez pour parcourir</div>
+            <input type="file" id="file-input" accept=".java,.kt,.txt" style="display:none" />
+          </div>
+        </div>
+
+        <button class="analyze-btn" id="analyze-btn" onclick="startAnalysis()">
+          🔍 Analyser le code
+        </button>
+        <div class="loading-bar" id="loading-bar"></div>
+
+        <div style="margin-top:16px;padding:12px 14px;background:var(--bg-0);border:1px solid var(--border);border-radius:8px">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em;font-family:var(--font-mono)">Règles actives</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px" id="rules-summary"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panneau droit : Résultats -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="ti ti-shield-check" style="color:var(--accent)"></i>
+          Résultats de l'analyse
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-secondary btn-sm" id="export-btn" onclick="exportReport()" style="display:none">
+            <i class="ti ti-download"></i> Exporter
+          </button>
+        </div>
+      </div>
+      <div class="panel-body" id="results-panel">
+        <div class="results-empty">
+          <div class="empty-icon">🔍</div>
+          <p>Collez ou uploadez du code Java/Kotlin</p>
+          <p style="font-size:12px">puis cliquez sur <strong style="color:var(--accent)">Analyser le code</strong></p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ PAGE : DOCUMENTATION ═══════════════════════════════════════ -->
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+
+    <!-- Sidebar -->
+    <nav class="docs-sidebar">
+      <div class="sidebar-group-title">Vue d'ensemble</div>
+      <button class="sidebar-link active" onclick="scrollToDoc('intro')">Introduction</button>
+      <button class="sidebar-link" onclick="scrollToDoc('how')">Comment ça marche</button>
+
+      <div class="sidebar-group-title">Vulnérabilités</div>
+      <button class="sidebar-link" onclick="scrollToDoc('hash')">Hachage faible</button>
+      <button class="sidebar-link" onclick="scrollToDoc('cipher')">Chiffrement</button>
+      <button class="sidebar-link" onclick="scrollToDoc('keys')">Gestion des clés</button>
+      <button class="sidebar-link" onclick="scrollToDoc('rng')">Générateurs aléatoires</button>
+      <button class="sidebar-link" onclick="scrollToDoc('tls')">TLS & Réseau</button>
+
+      <div class="sidebar-group-title">Bonnes pratiques</div>
+      <button class="sidebar-link" onclick="scrollToDoc('recommendations')">Recommandations</button>
+      <button class="sidebar-link" onclick="scrollToDoc('keystore')">Android Keystore</button>
+    </nav>
+
+    <!-- Content -->
+    <div class="docs-content">
+
+      <div class="docs-section" id="doc-intro">
+        <h2>Introduction</h2>
+        <p>
+          CryptoLint AI est un analyseur statique de code spécialisé dans la détection des
+          mauvaises pratiques cryptographiques dans les applications Android (Java / Kotlin).
+        </p>
+        <p>
+          Il couvre les chapitres 12 et 15 du cours de sécurité mobile ainsi que les Labs 4 et 5,
+          en se concentrant sur les cinq grandes catégories de vulnérabilités crypto les plus
+          répandues sur Android.
+        </p>
+        <div class="alert-info">
+          <i class="ti ti-info-circle" style="margin-top:2px;color:var(--accent)"></i>
+          <span>CryptoLint est un outil pédagogique et d'aide au développement. Il ne remplace pas un audit de sécurité professionnel.</span>
+        </div>
+      </div>
+
+      <div class="docs-section" id="doc-how">
+        <h2>Comment ça marche</h2>
+        <p>L'analyse se déroule en deux phases :</p>
+        <p>
+          <strong style="color:var(--text-primary)">1. Détection statique (locale)</strong> —
+          Le moteur analyse le code ligne par ligne avec des patterns de reconnaissance
+          (expressions régulières + détection contextuelle) pour identifier les constructions
+          cryptographiques dangereuses. Cette phase est instantanée et fonctionne hors-ligne.
+        </p>
+        <p>
+          <strong style="color:var(--text-primary)">2. Risk Reasoning par IA</strong> —
+          Chaque vulnérabilité détectée est envoyée à Claude (Anthropic) qui génère :
+          un score de risque de 1 à 10, le vecteur d'attaque concret, l'impact réel et
+          des conseils spécifiques au contexte Android.
+        </p>
+      </div>
+
+      <div class="docs-section" id="doc-hash">
+        <h2>Hachage faible</h2>
+        <p>Les algorithmes de hachage sont utilisés pour l'intégrité des données, le stockage de mots de passe et les signatures numériques. Utiliser un algorithme cassé compromet toutes ces protections.</p>
+        <table class="docs-table">
+          <thead>
+            <tr><th>Algorithme</th><th>Statut</th><th>Remplaçant recommandé</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>MD5</code></td>
+              <td style="color:var(--critical)">Cassé (collisions)</td>
+              <td><code>SHA-256</code></td>
+            </tr>
+            <tr>
+              <td><code>SHA-1</code></td>
+              <td style="color:var(--critical)">Déprécié NIST 2011</td>
+              <td><code>SHA-256</code> ou <code>SHA-3</code></td>
+            </tr>
+            <tr>
+              <td><code>SHA-256</code></td>
+              <td style="color:var(--safe)">Sûr (général)</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Mots de passe</td>
+              <td style="color:var(--major)">SHA seul insuffisant</td>
+              <td><code>BCrypt</code> / <code>Argon2</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="docs-section" id="doc-cipher">
+        <h2>Chiffrement symétrique</h2>
+        <p>Le mode de chiffrement est aussi important que l'algorithme. AES-ECB reste AES mais est fondamentalement brisé par sa façon de chiffrer les blocs indépendamment.</p>
+        <table class="docs-table">
+          <thead>
+            <tr><th>Mode</th><th>Confidentialité</th><th>Intégrité</th><th>Recommandé</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>AES/ECB</code></td>
+              <td style="color:var(--critical)">Faible (patterns)</td>
+              <td style="color:var(--critical)">Non</td>
+              <td style="color:var(--critical)">JAMAIS</td>
+            </tr>
+            <tr>
+              <td><code>AES/CBC</code></td>
+              <td style="color:var(--major)">Correcte</td>
+              <td style="color:var(--critical)">Non</td>
+              <td style="color:var(--major)">Non (préférer GCM)</td>
+            </tr>
+            <tr>
+              <td><code>AES/GCM</code></td>
+              <td style="color:var(--safe)">Forte</td>
+              <td style="color:var(--safe)">Oui (AEAD)</td>
+              <td style="color:var(--safe)">✓ Recommandé</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="docs-code-block" id="aes-gcm-example">// AES-256-GCM — Chiffrement authentifié (AEAD)
+Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+byte[] iv = new byte[12];           // 96 bits = optimal pour GCM
+new SecureRandom().nextBytes(iv);
+GCMParameterSpec spec = new GCMParameterSpec(128, iv);  // 128-bit auth tag
+cipher.init(Cipher.ENCRYPT_MODE, secretKey, spec);
+byte[] ciphertext = cipher.doFinal(plaintext);</div>
+        <button class="copy-btn" onclick="copyCode('aes-gcm-example')" style="position:relative;top:auto;right:auto;display:inline-block;margin-bottom:16px">Copier</button>
+      </div>
+
+      <div class="docs-section" id="doc-keys">
+        <h2>Gestion des clés</h2>
+        <p>La sécurité d'un système cryptographique repose entièrement sur la protection de ses clés. Une clé exposée annule tout le reste.</p>
+        <div class="rec-card">
+          <div class="rec-icon" style="background:var(--critical-dim)">🔑</div>
+          <div class="rec-text">
+            <h4>Ne jamais hardcoder une clé</h4>
+            <p>Toute clé dans le code source est extractible par décompilation APK en quelques minutes avec jadx ou apktool.</p>
+          </div>
+          <span class="rec-sev" style="background:var(--critical-dim);color:var(--critical);border:1px solid rgba(255,69,96,.3)">Critique</span>
+        </div>
+        <div class="rec-card">
+          <div class="rec-icon" style="background:var(--accent-dim)">🏦</div>
+          <div class="rec-text">
+            <h4>Utiliser Android Keystore</h4>
+            <p>Les clés générées dans le Keystore ne quittent jamais le matériel sécurisé (TEE/StrongBox). Elles ne peuvent pas être exportées.</p>
+          </div>
+          <span class="rec-sev" style="background:var(--safe-dim);color:var(--safe);border:1px solid rgba(0,224,150,.3)">Recommandé</span>
+        </div>
+        <div class="rec-card">
+          <div class="rec-icon" style="background:var(--major-dim)">🔄</div>
+          <div class="rec-text">
+            <h4>Rotation des clés</h4>
+            <p>Prévoir un mécanisme de rotation des clés. Une clé qui ne peut pas être changée devient une dette de sécurité permanente.</p>
+          </div>
+          <span class="rec-sev" style="background:var(--major-dim);color:var(--major);border:1px solid rgba(255,140,0,.3)">Important</span>
+        </div>
+      </div>
+
+      <div class="docs-section" id="doc-rng">
+        <h2>Générateurs aléatoires</h2>
+        <p>Un générateur aléatoire prédictible rend prévisibles les IV, les tokens et les clés — compromettant tout le système cryptographique.</p>
+        <table class="docs-table">
+          <thead>
+            <tr><th>Classe</th><th>Usage</th><th>Crypto ?</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>java.util.Random</code></td>
+              <td>Jeux, simulations</td>
+              <td style="color:var(--critical)">JAMAIS</td>
+            </tr>
+            <tr>
+              <td><code>SecureRandom(seed)</code></td>
+              <td>—</td>
+              <td style="color:var(--critical)">JAMAIS (déterministe)</td>
+            </tr>
+            <tr>
+              <td><code>new SecureRandom()</code></td>
+              <td>IV, clés, tokens, nonces</td>
+              <td style="color:var(--safe)">✓ Recommandé</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="docs-section" id="doc-tls">
+        <h2>TLS & Configuration réseau</h2>
+        <p>Les erreurs de configuration TLS sont parmi les plus dangereuses car elles exposent toutes les communications de l'application à des attaques Man-in-the-Middle.</p>
+        <div class="alert-info" style="margin-bottom:16px">
+          <i class="ti ti-alert-triangle" style="color:var(--critical);margin-top:2px"></i>
+          <span>Google Play Protect analyse automatiquement les APKs et rejette ceux qui désactivent la vérification TLS.</span>
+        </div>
+        <div class="rec-card">
+          <div class="rec-icon" style="background:var(--safe-dim)">🔒</div>
+          <div class="rec-text">
+            <h4>Certificate Pinning avec OkHttp</h4>
+            <p>Lier l'application à un certificat ou une clé publique spécifique pour résister aux attaques MitM même avec un CA compromis.</p>
+          </div>
+          <span class="rec-sev" style="background:var(--safe-dim);color:var(--safe);border:1px solid rgba(0,224,150,.3)">Recommandé</span>
+        </div>
+      </div>
+
+      <div class="docs-section" id="doc-recommendations">
+        <h2>Recommandations générales</h2>
+        <p>Résumé des pratiques recommandées pour la cryptographie Android :</p>
+        <div style="display:grid;gap:10px">
+          <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center">
+            <span style="font-size:20px">✅</span>
+            <span style="font-size:14px;color:var(--text-secondary)">Utiliser <strong style="color:var(--text-primary)">AES-256-GCM</strong> pour le chiffrement symétrique</span>
+          </div>
+          <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center">
+            <span style="font-size:20px">✅</span>
+            <span style="font-size:14px;color:var(--text-secondary)">Stocker les clés dans <strong style="color:var(--text-primary)">Android Keystore</strong> (jamais en clair)</span>
+          </div>
+          <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center">
+            <span style="font-size:20px">✅</span>
+            <span style="font-size:14px;color:var(--text-secondary)">Utiliser <strong style="color:var(--text-primary)">SecureRandom</strong> sans seed pour tout usage cryptographique</span>
+          </div>
+          <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center">
+            <span style="font-size:20px">✅</span>
+            <span style="font-size:14px;color:var(--text-secondary)">Utiliser <strong style="color:var(--text-primary)">SHA-256 minimum</strong> (SHA-3 ou SHA-512 pour le nouveau code)</span>
+          </div>
+          <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center">
+            <span style="font-size:20px">✅</span>
+            <span style="font-size:14px;color:var(--text-secondary)">Activer <strong style="color:var(--text-primary)">Network Security Config</strong> avec cleartext désactivé</span>
+          </div>
+          <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center">
+            <span style="font-size:20px">✅</span>
+            <span style="font-size:14px;color:var(--text-secondary)">Utiliser <strong style="color:var(--text-primary)">EncryptedSharedPreferences</strong> pour les données sensibles</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="docs-section" id="doc-keystore">
+        <h2>Android Keystore — Guide rapide</h2>
+        <p>Android Keystore est le système recommandé par Google pour la gestion des clés cryptographiques. Les clés sont protégées par le matériel (TEE) et ne peuvent jamais être exportées.</p>
+        <div class="docs-code-block" id="keystore-example">// Générer une clé AES dans le Keystore
+KeyGenerator keyGen = KeyGenerator.getInstance(
+    KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+
+keyGen.init(new KeyGenParameterSpec.Builder(
+    "myEncryptionKey",
+    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+    .setKeySize(256)
+    .setUserAuthenticationRequired(false) // true = nécessite biométrie
+    .build());
+
+SecretKey secretKey = keyGen.generateKey();
+
+// Récupérer la clé plus tard
+KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
+keyStore.load(null);
+SecretKey key = (SecretKey) keyStore.getKey("myEncryptionKey", null);</div>
+        <button class="copy-btn" onclick="copyCode('keystore-example')" style="position:relative;top:auto;right:auto;display:inline-block;margin-top:8px">Copier</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══════════════════════════════════════════════════════ -->
+<div class="toast" id="toast" style="border-left:3px solid var(--safe)"></div>
+
+<!-- ══ SCRIPTS ═══════════════════════════════════════════════════ -->
+<script src="js/detector.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+// Remplir les règles actives dans l'analyseur
+document.addEventListener('DOMContentLoaded', () => {
+  const container = document.getElementById('rules-summary');
+  if (container) {
+    const sevColors = { critical: 'var(--critical)', major: 'var(--major)', minor: 'var(--minor)' };
+    RULES.forEach(r => {
+      const tag = document.createElement('span');
+      tag.className = 'result-tag';
+      tag.style.cssText = `color:${sevColors[r.severity]};border-color:${sevColors[r.severity]}33;cursor:default`;
+      tag.textContent = r.id.replace('_', '-');
+      container.appendChild(tag);
+    });
+  }
+});
+
+// Export rapport
+function exportReport() {
+  if (!state.results.length) return;
+  const lines = [
+    '═══════════════════════════════════════',
+    '  CRYPTOLINT AI — RAPPORT DE SÉCURITÉ',
+    `  Généré le ${new Date().toLocaleString('fr-FR')}`,
+    '═══════════════════════════════════════\n'
+  ];
+
+  if (state.summary) {
+    lines.push(`RISQUE GLOBAL : ${state.summary.overallRisk}`);
+    lines.push(`Résumé : ${state.summary.summary}`);
+    lines.push(`Priorité : ${state.summary.topPriority}`);
+    lines.push(`Temps de correction estimé : ${state.summary.estimatedFixTime}\n`);
+  }
+
+  state.results.forEach((r, i) => {
+    lines.push(`──── ${i+1}. [${r.severity.toUpperCase()}] ${r.title}`);
+    lines.push(`   Ligne ${r.lineNumber} | ${r.category}`);
+    lines.push(`   Code : ${r.snippet}`);
+    if (r.ai) {
+      lines.push(`   Score de risque : ${r.ai.riskScore}/10`);
+      lines.push(`   Vecteur : ${r.ai.attackVector}`);
+    }
+    lines.push(`   Explication : ${r.explanation.substring(0, 150)}...`);
+    lines.push(`   Correctif :\n${r.fix.split('\n').map(l => '     '+l).join('\n')}`);
+    lines.push('');
+  });
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const a    = Object.assign(document.createElement('a'), { href: url, download: 'cryptolint-rapport.txt' });
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✓ Rapport exporté');
+}
+
+// Scroll docs
+function scrollToDoc(id) {
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  event.target.classList.add('active');
+  const el = document.getElementById(`doc-${id}`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Afficher le bouton export quand il y a des résultats
+const origRender = renderResults;
+const origRenderResults = window.renderResults;
+</script>
+
+</body>
+</html>
