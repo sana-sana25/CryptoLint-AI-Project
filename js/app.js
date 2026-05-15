@@ -230,8 +230,14 @@ function renderResultCard(r, aiReady) {
   }[r.severity];
   const sevColor = { critical: 'var(--critical)', major: 'var(--major)', minor: 'var(--minor)' }[r.severity];
 
+  const aiStatus = r.aiEnriched 
+    ? `<span class="ai-badge" style="font-size:9px; padding:2px 8px; vertical-align:middle">✦ LIVE AI</span>`
+    : `<span style="font-size:9px; color:var(--major); background:var(--major-dim); border:1px solid rgba(255,140,0,0.2); padding:2px 8px; border-radius:99px; font-family:var(--font-mono)">⚠️ FALLBACK</span>`;
+
   const aiSection = aiReady && r.ai ? `
-    <div class="result-section-title">✦ Analyse IA</div>
+    <div class="result-section-title" style="display:flex; align-items:center; gap:8px">
+      Analyse IA ${aiStatus}
+    </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
       <div style="background:var(--bg-2);border-radius:8px;padding:10px">
         <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Score de risque</div>
@@ -250,6 +256,11 @@ function renderResultCard(r, aiReady) {
       <div style="background:var(--accent-dim);border:1px solid rgba(0,212,255,0.15);border-radius:8px;padding:12px">
         <div style="font-size:11px;color:var(--accent);margin-bottom:4px">💡 CONSEIL ANDROID</div>
         <div style="font-size:13px;color:var(--text-secondary)">${escHtml(r.ai.additionalContext)}</div>
+      </div>` : ''}
+    ${r.ai.patchExplanation ? `
+      <div style="margin-top:10px; padding: 10px; background: rgba(0,224,150,0.05); border-radius: 8px; border: 1px dashed var(--safe)">
+        <div style="font-size:10px; color:var(--safe); text-transform:uppercase; margin-bottom:4px">Pourquoi ce correctif ?</div>
+        <div style="font-size:12px; color:var(--text-secondary)">${escHtml(r.ai.patchExplanation)}</div>
       </div>` : ''}
   ` : '';
 

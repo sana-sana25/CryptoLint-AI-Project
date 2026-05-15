@@ -1,7 +1,11 @@
 /**
  * CryptoLint AI — Moteur IA (Risk Reasoning)
- * Génère des explications enrichies et des patches via Claude API
+ * Génère des explications enrichies et des patches via Featherless API
  */
+
+const AI_API_KEY = CONFIG.AI_API_KEY; 
+const AI_API_URL = 'https://api.featherless.ai/v1/chat/completions';
+const AI_MODEL = CONFIG.AI_MODEL;
 
 const AI_SYSTEM_PROMPT = `Tu es CryptoLint AI, un expert en sécurité cryptographique Android.
 Tu analyses des vulnérabilités crypto dans du code Java/Kotlin Android.
@@ -17,40 +21,48 @@ Réponds UNIQUEMENT en JSON valide, sans markdown ni backticks.`;
 
 /**
  * Enrichit un résultat de détection avec l'analyse IA
- * @param {Object} detectionResult - Résultat de détectionEngine.analyzeCode()
- * @returns {Promise<Object>} - Résultat enrichi
  */
 async function enrichWithAI(detectionResult) {
-  const userPrompt = `Analyse cette vulnérabilité crypto Android :
-
-ID: ${detectionResult.id}
-Titre: ${detectionResult.title}
-Sévérité: ${detectionResult.severity}
-Catégorie: ${detectionResult.category}
-Ligne ${detectionResult.lineNumber}: ${detectionResult.snippet}
-
-Explication de base: ${detectionResult.explanation}
-
-Génère une analyse JSON avec les champs: riskScore, attackVector, realWorldImpact, patchExplanation, additionalContext.`;
+  // Envoi des métadonnées structurées pour une meilleure précision
+  const userPrompt = JSON.stringify({
+    instruction: "Analyze this detected vulnerability",
+    vulnerability: {
+      rule_id: detectionResult.id,
+      title: detectionResult.title,
+      severity: detectionResult.severity,
+      context_line: detectionResult.lineNumber,
+      code_snippet: detectionResult.snippet,
+      static_explanation: detectionResult.explanation
+    }
+  });
 
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await fetch(AI_API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${AI_API_KEY}`
+      },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system: AI_SYSTEM_PROMPT,
-        messages: [{ role: 'user', content: userPrompt }]
+        model: AI_MODEL,
+        messages: [
+          { role: 'system', content: AI_SYSTEM_PROMPT },
+          { role: 'user', content: userPrompt }
+        ],
+        temperature: 0.2
       })
     });
 
     if (!response.ok) throw new Error(`API error: ${response.status}`);
 
     const data = await response.json();
-    const text = data.content.map(b => b.text || '').join('');
-    const clean = text.replace(/```json|```/g, '').trim();
-    const aiData = JSON.parse(clean);
+    console.log("Featherless AI Response Received:", data);
+    const text = data.choices[0].message.content.trim();
+    
+    // Extraction robuste du JSON (au cas où le modèle ajoute du texte avant/après)
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    const cleanJson = jsonMatch ? jsonMatch[0] : text;
+    const aiData = JSON.parse(cleanJson);
 
     return {
       ...detectionResult,
@@ -114,29 +126,39 @@ async function generateSummary(results) {
   const issues = results.map(r => `- ${r.severity.toUpperCase()}: ${r.title}`).join('\n');
 
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await fetch(AI_API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${AI_API_KEY}`
+      },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system: `Tu es CryptoLint AI. Génère un résumé exécutif JSON d'un rapport de sécurité crypto.
-Réponds UNIQUEMENT en JSON avec : "overallRisk" (Critique/Élevé/Moyen/Faible), "summary" (2-3 phrases), "topPriority" (action la plus urgente), "estimatedFixTime" (ex: "2-4 heures").`,
-        messages: [{
-          role: 'user',
-          content: `Résume ce rapport crypto Android :
+        model: AI_MODEL,
+        messages: [
+          { 
+            role: 'system', 
+            content: 'Tu es CryptoLint AI. Génère un résumé exécutif JSON. Réponds UNIQUEMENT en JSON avec : "overallRisk" (Critique/Élevé/Moyen/Faible), "summary", "topPriority", "estimatedFixTime".' 
+          },
+          {
+            role: 'user',
+            content: `Résume ce rapport crypto Android :
 Statistiques: ${stats.critical} critique(s), ${stats.major} majeur(es), ${stats.minor} mineure(s)
 Vulnérabilités:
 ${issues}`
-        }]
+          }
+        ],
+        temperature: 0.3
       })
     });
 
     if (!response.ok) throw new Error(`API error`);
     const data = await response.json();
-    const text = data.content.map(b => b.text || '').join('');
-    const clean = text.replace(/```json|```/g, '').trim();
-    return JSON.parse(clean);
+    const text = data.choices[0].message.content.trim();
+
+    // Extraction robuste du JSON
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    const cleanJson = jsonMatch ? jsonMatch[0] : text;
+    return JSON.parse(cleanJson);
 
   } catch {
     const risk = stats.critical > 0 ? 'Critique' : stats.major > 0 ? 'Élevé' : 'Moyen';

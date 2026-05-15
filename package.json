@@ -1,0 +1,12 @@
+{
+  "name": "cryptolint-ai",
+  "version": "1.0.0",
+  "description": "Android Cryptographic Security Analyzer",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
